@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#080b10"><title>AR Camera FPS Simulator</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game">
+  <video id="camera" autoplay playsinline muted></video>
+  <div id="cameraShade"></div>
+  <div id="topHud"><span class="dot"></span><span id="status">CAMERA OFF</span><span id="ammo">12 / 12</span></div>
+  <div id="crosshair"><i></i><b></b></div>
+  <div id="weapon" aria-hidden="true">
+    <svg viewBox="0 0 420 520" role="img" aria-label="Realistic first-person pistol in a tactical glove">
+      <defs>
+        <linearGradient id="gTop" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#20262b"/><stop offset=".3" stop-color="#4a535b"/><stop offset=".5" stop-color="#7b858e"/><stop offset=".7" stop-color="#4a535b"/><stop offset="1" stop-color="#1b2024"/></linearGradient>
+        <linearGradient id="gSide" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b545c"/><stop offset=".25" stop-color="#262c32"/><stop offset=".7" stop-color="#14181c"/><stop offset="1" stop-color="#090b0e"/></linearGradient>
+        <linearGradient id="gFrame" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a3035"/><stop offset="1" stop-color="#0a0c0f"/></linearGradient>
+        <linearGradient id="glove" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#454c52"/><stop offset=".4" stop-color="#252a2f"/><stop offset="1" stop-color="#0d1013"/></linearGradient>
+        <linearGradient id="sleeve" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a4147"/><stop offset=".5" stop-color="#171b1f"/><stop offset="1" stop-color="#07090b"/></linearGradient>
+        <pattern id="stipple" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r=".9" fill="#8b939a" fill-opacity=".28"/><circle cx="4" cy="4" r=".9" fill="#000" fill-opacity=".35"/></pattern>
+        <pattern id="weave" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 0L4 4M4 0L0 4" stroke="#7a838a" stroke-opacity=".16" stroke-width=".8"/></pattern>
+        <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .6  0 0 0 0 .64  0 0 0 0 .68  0 0 0 .22 0"/></filter>
+        <clipPath id="slideClip"><path d="M189 40L231 40L256 250L164 250Z"/></clipPath>
+      </defs>
+
+      <!-- sleeve / forearm -->
+      <path d="M118 520Q128 440 156 402Q178 376 214 372L292 370Q330 384 342 424L380 520Z" fill="url(#sleeve)" stroke="#4a5258" stroke-width="2"/>
+      <path d="M150 440Q220 408 318 424M142 478Q226 446 340 468" stroke="#7d868c" stroke-opacity=".18" stroke-width="3" fill="none"/>
+      <path d="M170 396Q226 376 296 386" stroke="#0a0c0e" stroke-width="7" fill="none" stroke-opacity=".6"/>
+
+      <!-- grip / frame (polymer, receding toward the viewer) -->
+      <path d="M170 262L262 264L296 418Q298 440 276 444L206 440Q184 436 180 414Z" fill="url(#gFrame)" stroke="#59626a" stroke-width="2"/>
+      <path d="M170 262L262 264L296 418Q298 440 276 444L206 440Q184 436 180 414Z" fill="url(#stipple)"/>
+      <!-- slide stop + frame rail on right side -->
+      <path d="M258 252L274 256L276 284L262 290Z" fill="#0f1317" stroke="#6b747b" stroke-width="1.5"/>
+      <path d="M240 270L268 274" stroke="#aab2b8" stroke-width="3" stroke-linecap="round" stroke-opacity=".7"/>
+
+      <!-- slide: right side face -->
+      <path d="M231 40L256 250L262 292L236 58Z" fill="url(#gSide)" stroke="#6e777e" stroke-width="1.5"/>
+      <!-- ejection port -->
+      <path d="M238 96L247 176L253 177L244 94Z" fill="#050709" stroke="#8a939a" stroke-width="1"/>
+      <path d="M243 98L250 170" stroke="#d2a24a" stroke-width="2" stroke-opacity=".55"/>
+      <!-- engraving -->
+      <path d="M241 186L247 232M246 188L252 234" stroke="#b9c0c5" stroke-opacity=".28" stroke-width="1.6"/>
+
+      <!-- slide: top face -->
+      <path d="M189 40L231 40L256 250L164 250Z" fill="url(#gTop)" stroke="#a8b0b6" stroke-width="1.6"/>
+      <g clip-path="url(#slideClip)"><rect x="150" y="30" width="120" height="230" filter="url(#grain)" style="mix-blend-mode:overlay"/></g>
+      <path d="M210 42L210 248" stroke="#c9d0d5" stroke-opacity=".22" stroke-width="2"/>
+      <path d="M191 44L168 248M229 44L252 248" stroke="#eef2f4" stroke-opacity=".38" stroke-width="1.6"/>
+      <!-- rear serrations on top face -->
+      <path d="M176 190L244 190M175 197L245 197M174 204L246 204M174 211L246 211M173 218L247 218" stroke="#080a0c" stroke-width="3.2"/>
+      <path d="M176 192L244 192M175 199L245 199M174 206L246 206M174 213L246 213M173 220L247 220" stroke="#aab2b8" stroke-opacity=".3" stroke-width="1"/>
+      <!-- rear sight (two blocks + notch) -->
+      <path d="M174 222L196 222L198 250L170 250Z" fill="#0b0e11" stroke="#8d969c" stroke-width="1.4"/>
+      <path d="M224 222L246 222L250 250L222 250Z" fill="#0b0e11" stroke="#8d969c" stroke-width="1.4"/>
+      <circle cx="184" cy="236" r="3" fill="#f6f6e8"/><circle cx="236" cy="236" r="3" fill="#f6f6e8"/>
+      <!-- front sight -->
+      <path d="M203 34L217 34L219 46L201 46Z" fill="#090b0e" stroke="#b6bdc2" stroke-width="1.2"/>
+      <circle cx="210" cy="40" r="2.6" fill="#ff7a2e"/>
+      <!-- muzzle end -->
+      <path d="M189 40L231 40L230 34L190 34Z" fill="#59626a" stroke="#c5ccd1" stroke-width="1"/>
+
+      <!-- gloved hand: web over backstrap -->
+      <path d="M156 268Q206 244 262 270Q292 292 288 338Q232 322 176 346Q148 322 156 268Z" fill="url(#glove)" stroke="#5a636a" stroke-width="2"/>
+      <path d="M156 268Q206 244 262 270Q292 292 288 338Q232 322 176 346Q148 322 156 268Z" fill="url(#weave)"/>
+      <path d="M172 276Q210 258 252 278" stroke="#9aa3aa" stroke-opacity=".35" stroke-width="3" fill="none"/>
+      <!-- thumb (left side of slide) -->
+      <path d="M154 312Q120 296 110 262Q104 236 128 230Q156 232 170 258L180 306Q168 322 154 312Z" fill="url(#glove)" stroke="#5a636a" stroke-width="2"/>
+      <path d="M154 312Q120 296 110 262Q104 236 128 230Q156 232 170 258L180 306Q168 322 154 312Z" fill="url(#weave)"/>
+      <path d="M122 244Q140 238 158 256" stroke="#a3acb3" stroke-opacity=".4" stroke-width="3" fill="none"/>
+      <!-- fingers on right side -->
+      <path d="M262 304Q304 294 320 316Q326 338 302 346L262 350Z" fill="url(#glove)" stroke="#5a636a" stroke-width="2"/>
+      <path d="M264 352Q308 346 322 368Q326 388 302 396L268 398Z" fill="url(#glove)" stroke="#5a636a" stroke-width="2"/>
+      <path d="M268 400Q302 396 312 414Q314 432 294 438L272 440Z" fill="url(#glove)" stroke="#5a636a" stroke-width="2"/>
+      <path d="M262 304Q304 294 320 316Q326 338 302 346L262 350ZM264 352Q308 346 322 368Q326 388 302 396L268 398ZM268 400Q302 396 312 414Q314 432 294 438L272 440Z" fill="url(#weave)"/>
+      <path d="M276 308Q304 304 314 318M278 356Q306 354 316 370M280 404Q300 402 306 414" stroke="#a9b2b9" stroke-opacity=".38" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <!-- velcro cuff -->
+      <path d="M160 392Q226 366 304 380L312 414Q230 400 152 432Z" fill="#1c2126" stroke="#566067" stroke-width="2"/>
+      <path d="M170 406Q230 386 302 398" stroke="#8c959b" stroke-opacity=".3" stroke-width="3" fill="none"/>
+    </svg>
+    <div id="muzzle"></div>
+  </div>
+  <div id="leftControls"><button class="round" id="lookHint">◎</button><small>DRAG TO AIM</small></div>
+  <div id="rightControls"><button class="round" id="reload">⟳</button><button id="fire">FIRE</button></div>
+  <div id="bottomHud"><span>AR CAMERA SIMULATOR</span><span id="message">Tap START CAMERA to begin</span></div>
+  <section id="startPanel"><div class="brand">AR <strong>FPS</strong></div><p>Camera-based first-person simulator</p><button id="start">START CAMERA</button><small>Allow camera access when your browser asks.</small></section>
+  <div id="flash"></div>
+  <div id="hitFx"></div>
+  <div id="hitText">TARGET HIT</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
+<script src="app.js"></script>
+</body></html>
